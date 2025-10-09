@@ -1,3 +1,4 @@
+/* styles.css */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -161,6 +162,26 @@ body {
 
 .task {
   margin: 0;
+}
+
+/* Кнопка очистки корзины */
+.clear-trash-container {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+  padding: 0 8px;
+}
+
+.clear-trash-btn {
+  background: #b94b4b;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 12px;
+  cursor: not-allowed;
+  opacity: 0.8;
 }
 
 /* Адаптивность */

@@ -1,26 +1,35 @@
 import {createElement} from '../framework/render.js';
 
-function createTaskComponentTemplate() {
+function createTaskComponentTemplate(task) {
+  const { title } = task;
+  
   return (
     `<div class="taskboard__task">
-      <div class="task">Текст задачи</div>
+      <div class="task">${title}</div>
     </div>`
   );
 }
 
 export default class TaskComponent {
+  #task = null;
+  #element = null;
+
+  constructor(task) {
+    this.#task = task;
+  }
+
   getTemplate() {
-    return createTaskComponentTemplate();
+    return createTaskComponentTemplate(this.#task);
   }
 
   getElement() {
-    if (!this.element) {
-      this.element = createElement(this.getTemplate());
+    if (!this.#element) {
+      this.#element = createElement(this.getTemplate());
     }
-    return this.element;
+    return this.#element;
   }
 
   removeElement() {
-    this.element = null;
+    this.#element = null;
   }
 }
