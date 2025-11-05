@@ -14,13 +14,14 @@ export default class TasksBoardPresenter {
   }
 
   init() {
-    if (this.#board) {
-      return; 
-    }
+  if (this.#board) return;
 
-    this.#renderBoard();
-    this.#renderAllLists();
-  }
+  this.#model.addObserver(() => this.#reRender());
+
+  this.#renderBoard();
+  this.#renderAllLists();
+}
+
 
 
   #renderBoard() {
@@ -74,6 +75,10 @@ export default class TasksBoardPresenter {
     if (status === TaskStatus.DONE) {
       this.#renderClearButton(container);
     }
+    if (status === TaskStatus.TRASH) {
+  this.#renderClearTrashButton(container);
+}
+
   }
 
 
@@ -84,17 +89,56 @@ export default class TasksBoardPresenter {
 
 
   #renderClearButton(container) {
-    const clearButton = new ClearButtonComponent({
-      onClear: () => {
-        this.#model.clearDone();
-        this.#renderTasksList(TaskStatus.DONE);
-      },
-    });
-    container.after(clearButton.element);
-  }
+
+  const column = container.closest('.taskboard__group');
+
+
+  const oldButton = column.querySelector('.clear-trash-container');
+  if (oldButton) oldButton.remove();
+
+
+  const clearButton = new ClearButtonComponent({
+    onClear: () => {
+      this.#model.clearDone();
+      this.#renderTasksList('done');
+    },
+  });
+
+
+  container.after(clearButton.element);
+}
+
+
 
   #renderEmpty(status, container) {
     const emptyComponent = new EmptyListComponent({ status });
     container.appendChild(emptyComponent.element);
   }
+
+  #reRender() {
+  this.#renderAllLists();
+}
+
+#renderClearTrashButton(container) {
+  const column = container.closest('.taskboard__group');
+
+  const oldButton = column.querySelector('.clear-trash-container');
+  if (oldButton) oldButton.remove();
+
+  const clearButton = new ClearButtonComponent({
+    onClear: () => {
+      this.#model.clearTrash();
+      this.#renderTasksList('trash');
+    },
+  });
+
+  const button = clearButton.element.querySelector('.clear-trash-btn');
+  button.textContent = 'Очистить корзину';
+  button.disabled = this.#model.getTasksByStatus('trash').length === 0;
+
+  container.after(clearButton.element);
+}
+
+
+
 }
