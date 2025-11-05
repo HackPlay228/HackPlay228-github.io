@@ -1,10 +1,9 @@
 export const TaskStatus = {
   BACKLOG: 'backlog',
-  IN_PROGRESS: 'inprogress', 
+  IN_PROGRESS: 'inprogress',
   DONE: 'done',
   TRASH: 'trash'
 };
-
 
 export const ColumnTitles = {
   [TaskStatus.BACKLOG]: 'Бэклог',
@@ -12,3 +11,6 @@ export const ColumnTitles = {
   [TaskStatus.DONE]: 'Готово',
   [TaskStatus.TRASH]: 'Корзина'
 };
+
+
+export const STATUS_KEYS = Object.values(TaskStatus);

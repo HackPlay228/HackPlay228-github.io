@@ -1,22 +1,20 @@
+// src/model/task-model.js
 export default class TaskModel {
   #tasks = [];
 
   constructor(tasks = []) {
-    this.#tasks = tasks;
+    this.#tasks = Array.isArray(tasks) ? tasks.slice() : [];
   }
 
-
-  getTasks() {
-    return this.#tasks;
+  get tasks() {
+    return this.#tasks.slice();
   }
-
 
   getTasksByStatus(status) {
-    return this.#tasks.filter(task => task.status === status);
+    return this.#tasks.filter(t => t.status === status);
   }
 
-
-  getTaskById(id) {
-    return this.#tasks.find(task => task.id === id);
+  clearDone() {
+    this.#tasks = this.#tasks.filter(t => t.status !== "done");
   }
 }

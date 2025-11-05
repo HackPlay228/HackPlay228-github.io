@@ -1,64 +1,100 @@
-import BoardComponent from '../view/board-component.js';
-import TaskListComponent from '../view/task-list-component.js';
-import TaskComponent from '../view/task-component.js';
-import ClearTrashButtonComponent from '../view/clear-trash-button-component.js';
-import { render } from '../framework/render.js';
-import { ColumnTitles, TaskStatus } from '../const.js';
+import { TaskStatus, ColumnTitles, STATUS_KEYS } from "../const.js";
+import TaskComponent from "../components/task-component.js";
+import ClearButtonComponent from "../components/clear-button.js";
+import EmptyListComponent from "../components/empty-list-component.js";
 
 export default class TasksBoardPresenter {
-  #boardContainer = null;
-  #taskModel = null;
-  #boardComponent = null;
+  #container;
+  #model;
+  #board;
 
   constructor({ boardContainer, taskModel }) {
-    this.#boardContainer = boardContainer;
-    this.#taskModel = taskModel;
+    this.#container = boardContainer;
+    this.#model = taskModel;
   }
 
   init() {
-    this.#boardComponent = new BoardComponent();
-    render(this.#boardComponent, this.#boardContainer);
+    if (this.#board) {
+      return; 
+    }
 
     this.#renderBoard();
+    this.#renderAllLists();
   }
+
 
   #renderBoard() {
-    const boardElement = this.#boardComponent.getElement();
-    
-    Object.entries(ColumnTitles).forEach(([status, title]) => {
-      const tasks = this.#taskModel.getTasksByStatus(status);
-      this.#renderTaskList(status, title, tasks, boardElement);
+    const board = document.createElement("div");
+    board.className = "taskboard";
+
+    STATUS_KEYS.forEach((key) => {
+      const group = document.createElement("div");
+      group.className = "taskboard__group";
+      group.dataset.status = key;
+
+      const title = document.createElement("div");
+      title.className = "taskboard__group-title";
+      title.textContent = ColumnTitles[key] || key;
+
+      const tasksContainer = document.createElement("div");
+      tasksContainer.className = "taskboard__tasks";
+
+      group.appendChild(title);
+      group.appendChild(tasksContainer);
+      board.appendChild(group);
     });
+
+    this.#container.innerHTML = "";
+    this.#container.appendChild(board);
+    this.#board = board;
   }
 
-  #renderTaskList(status, title, tasks, container) {
-    const taskListComponent = new TaskListComponent();
-    const taskListElement = taskListComponent.getElement();
-    
-    const titleElement = taskListElement.querySelector('.taskboard__group-title');
-    titleElement.textContent = title;
-    
-    render(taskListComponent, container);
-    
-    const tasksContainer = taskListElement.querySelector('.taskboard__tasks');
-    this.#renderTasks(tasks, tasksContainer);
 
-    if (status === TaskStatus.TRASH) {
-      this.#renderClearTrashButton(taskListElement);
+  #renderAllLists() {
+    STATUS_KEYS.forEach((status) => this.#renderTasksList(status));
+  }
+
+
+  #renderTasksList(status) {
+    const container = this.#board.querySelector(
+      `.taskboard__group[data-status="${status}"] .taskboard__tasks`
+    );
+    container.innerHTML = "";
+
+    const tasks = this.#model.getTasksByStatus(status);
+
+    if (tasks.length === 0) {
+      this.#renderEmpty(status, container);
+      return;
+    }
+
+    tasks.forEach((task) => this.#renderTask(task, container));
+
+
+    if (status === TaskStatus.DONE) {
+      this.#renderClearButton(container);
     }
   }
 
 
-  #renderTasks(tasks, container) {
-    tasks.forEach((task) => {
-      const taskComponent = new TaskComponent(task);
-      render(taskComponent, container);
-    });
+  #renderTask(task, container) {
+    const taskComponent = new TaskComponent({ task });
+    container.appendChild(taskComponent.element);
   }
 
 
-  #renderClearTrashButton(container) {
-    const clearButtonComponent = new ClearTrashButtonComponent();
-    render(clearButtonComponent, container);
+  #renderClearButton(container) {
+    const clearButton = new ClearButtonComponent({
+      onClear: () => {
+        this.#model.clearDone();
+        this.#renderTasksList(TaskStatus.DONE);
+      },
+    });
+    container.after(clearButton.element);
+  }
+
+  #renderEmpty(status, container) {
+    const emptyComponent = new EmptyListComponent({ status });
+    container.appendChild(emptyComponent.element);
   }
 }
