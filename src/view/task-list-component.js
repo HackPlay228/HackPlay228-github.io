@@ -1,28 +1,23 @@
-import {createElement} from '../framework/render.js';
+import AbstractComponent from '../framework/view/abstract-component.js';
 
-function createTaskListComponentTemplate() {
-  return (
-    `<div class="taskboard__group">
-      <h3 class="taskboard__group-title">Заголовок списка</h3>
-      <div class="taskboard__tasks">
-      </div>
-    </div>`
-  );
-}
+const createTaskListComponentTemplate = (status = '') => `
+  <section class="task-list" data-status="${status}">
+    <div class="task-list__inner"></div>
+  </section>
+`;
 
-export default class TaskListComponent {
+export default class TaskListComponent extends AbstractComponent {
+  constructor(status) {
+    super();
+    this._status = status;
+  }
+
   getTemplate() {
-    return createTaskListComponentTemplate();
+    return createTaskListComponentTemplate(this._status);
   }
 
-  getElement() {
-    if (!this.element) {
-      this.element = createElement(this.getTemplate());
-    }
-    return this.element;
-  }
-
-  removeElement() {
-    this.element = null;
+  get element() {
+    const el = super.element;
+    return el;
   }
 }

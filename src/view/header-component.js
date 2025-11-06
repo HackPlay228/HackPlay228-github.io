@@ -1,28 +1,13 @@
-import {createElement} from '../framework/render.js';
+import AbstractComponent from '../framework/view/abstract-component.js';
 
-function createHeaderComponentTemplate() {
-  return (
-    `<header class="board-app__header">
-      <div class="board-app__inner">
-        <h1>Список задач</h1>
-      </div>
-    </header>`
-  );
-}
+const createHeaderTemplate = () => `
+  <header class="board-app__header">
+    <h1>Моя доска задач</h1>
+  </header>
+`;
 
-export default class HeaderComponent {
+export default class HeaderComponent extends AbstractComponent {
   getTemplate() {
-    return createHeaderComponentTemplate();
-  }
-
-  getElement() {
-    if (!this.element) {
-      this.element = createElement(this.getTemplate());
-    }
-    return this.element;
-  }
-
-  removeElement() {
-    this.element = null;
+    return createHeaderTemplate();
   }
 }

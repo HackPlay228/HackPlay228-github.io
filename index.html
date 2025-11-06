@@ -9,15 +9,19 @@
 <body class="board-app">
   <main class="board-app__main">
     <div class="board-app__inner">
-      <section class="add-task">
-        <!-- форма добавления задачи -->
-      </section>
+  <div class="top-area">
+    <section class="add-task">
+      <!-- форма добавления задачи -->
+    </section>
+    <div class="top-spacer"></div>
+  </div>
 
-      <!-- сюда будет рендериться доска -->
-      <section class="taskboard" id="app">
-        <!-- сюда рендерится TasksBoardPresenter -->
-      </section>
-    </div>
+  <div class="board-wrapper">
+    <section class="taskboard" id="app">
+      <!-- сюда рендерится TasksBoardPresenter -->
+    </section>
+  </div>
+</div>
   </main>
   <script src="src/main.js" type="module"></script>
 </body>

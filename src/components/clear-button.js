@@ -1,32 +1,34 @@
+import AbstractComponent from '../framework/view/abstract-component.js';
 
-import { AbstractComponent } from "../framework/view/abstract-component.js";
+const createClearButtonTemplate = () => `
+  <div class="clear-trash-container">
+    <button class="clear-trash-btn">Очистить</button>
+  </div>
+`;
 
 export default class ClearButtonComponent extends AbstractComponent {
-  #onClear;
-
-  constructor({ onClear }) {
+  constructor({ onClear } = {}) {
     super();
-    this.#onClear = onClear;
+    this._onClear = onClear;
   }
 
-  get template() {
-    return `
-      <div class="clear-trash-container">
-        <button class="clear-trash-btn" type="button">Очистить выполненные</button>
-      </div>
-    `;
+  getTemplate() {
+    return createClearButtonTemplate();
+  }
+
+  _bindHandlers(el) {
+    const btn = el.querySelector('.clear-trash-btn');
+    if (btn) {
+      btn.addEventListener('click', (evt) => {
+        evt.preventDefault();
+        if (typeof this._onClear === 'function') this._onClear();
+      });
+    }
   }
 
   get element() {
-    const element = super.element;
-    const button = element.querySelector(".clear-trash-btn");
-
-    button.addEventListener("click", () => {
-      if (typeof this.#onClear === "function") {
-        this.#onClear();
-      }
-    });
-
-    return element;
+    const el = super.element;
+    this._bindHandlers(el);
+    return el;
   }
 }

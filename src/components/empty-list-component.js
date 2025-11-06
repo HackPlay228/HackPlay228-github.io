@@ -1,20 +1,24 @@
+import AbstractComponent from '../framework/view/abstract-component.js';
 
-import { AbstractComponent } from "../framework/view/abstract-component.js";
-import { ColumnTitles } from "../const.js";
+const createEmptyTemplate = (status) => `
+  <div class="empty-list">
+    <p class="empty-list__text">
+      ${status === 'backlog' ? 'Здесь пока пусто — добавьте задачу.' :
+       status === 'inprogress' || status === 'processing' ? 'Нет текущих задач.' :
+       status === 'done' ? 'Задачи не найдены.' :
+       status === 'trash' ? 'Корзина пуста.' :
+       'Пусто.'}
+    </p>
+  </div>
+`;
 
 export default class EmptyListComponent extends AbstractComponent {
-  #status;
-
-  constructor({ status }) {
+  constructor({ status = '' } = {}) {
     super();
-    this.#status = status;
+    this._status = status;
   }
 
-  get template() {
-    return `
-      <div class="taskboard__task" style="opacity: 0.7; text-align: center;">
-        <p>Нет задач в разделе "${ColumnTitles[this.#status] || this.#status}"</p>
-      </div>
-    `;
+  getTemplate() {
+    return createEmptyTemplate(this._status);
   }
 }

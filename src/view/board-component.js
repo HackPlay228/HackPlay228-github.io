@@ -1,24 +1,13 @@
-import {createElement} from '../framework/render.js';
+import AbstractComponent from '../framework/view/abstract-component.js';
 
-function createBoardComponentTemplate() {
-  return (
-    `<section class="taskboard"></section>`
-  );
-}
+const createTaskBoardTemplate = () => `
+  <section class="taskboard-container">
+    <div id="app"></div>
+  </section>
+`;
 
-export default class BoardComponent {
+export default class BoardComponent extends AbstractComponent {
   getTemplate() {
-    return createBoardComponentTemplate();
-  }
-
-  getElement() {
-    if (!this.element) {
-      this.element = createElement(this.getTemplate());
-    }
-    return this.element;
-  }
-
-  removeElement() {
-    this.element = null;
+    return createTaskBoardTemplate();
   }
 }
